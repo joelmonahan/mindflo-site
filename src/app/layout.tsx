@@ -57,7 +57,7 @@ const jsonLd = {
     '@type': 'Offer',
     price: '0',
     priceCurrency: 'USD',
-    description: 'Free forever for personal use',
+    description: 'Free personal tier available at launch',
   },
   aggregateRating: {
     '@type': 'AggregateRating',
