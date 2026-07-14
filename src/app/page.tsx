@@ -182,8 +182,8 @@ export default function LandingPage() {
 
         <div className="max-w-5xl mx-auto text-center relative">
           <div>
-            <div className="flex items-center justify-center mb-1">
-              <Image src="/logo.png" alt="MindFlo" width={218} height={218} className="-my-8" />
+            <div className="flex items-center justify-center mb-6">
+              <Image src="/logo.png" alt="MindFlo" width={218} height={218} />
             </div>
           </div>
 
@@ -211,10 +211,6 @@ export default function LandingPage() {
               <Play size={18} /> See How It Works
             </a>
           </div>
-
-          <p className="text-sm text-gray-600 mt-5">
-            Be first in line — we&apos;re onboarding teams in waves.
-          </p>
         </div>
 
         {/* App Preview */}
