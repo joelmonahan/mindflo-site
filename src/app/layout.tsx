@@ -59,11 +59,6 @@ const jsonLd = {
     priceCurrency: 'USD',
     description: 'Free personal tier available at launch',
   },
-  aggregateRating: {
-    '@type': 'AggregateRating',
-    ratingValue: '4.9',
-    ratingCount: '127',
-  },
   featureList: [
     'Task Management with Eisenhower Matrix',
     'SMART Goal Tracking',

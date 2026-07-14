@@ -184,7 +184,7 @@ export default function LandingPage() {
           {/* Badge */}
           <div>
             <div className="flex items-center justify-center mb-1">
-              <Image src="/logo.png" alt="MindFlo" width={364} height={364} className="mix-blend-lighten -my-8" />
+              <Image src="/logo.png" alt="MindFlo" width={364} height={364} className="-my-8" />
             </div>
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-500/10 border border-blue-500/20 rounded-full text-sm text-blue-400 mb-6">
               <Sparkles size={14} /> Coming soon — early access open
