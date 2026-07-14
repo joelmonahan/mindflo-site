@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, type FormEvent } from 'react';
 import { useInView } from 'framer-motion';
 import Image from 'next/image';
 import {
@@ -49,17 +49,17 @@ const PRICING = [
   {
     name: 'Personal', price: 'Free', period: '', desc: 'For individuals getting organized',
     features: ['Unlimited tasks, notes & habits', 'SMART goal tracking', 'Inbox capture & conversion', 'Custom dashboards', 'Whiteboards', '1 workspace', 'Community support'],
-    cta: 'Get Started Free', popular: false,
+    cta: 'Join Early Access', popular: false,
   },
   {
     name: 'Pro', price: '$12', period: '/mo', desc: 'For power users who want the full system',
     features: ['Everything in Personal', 'Built-in AI agent', 'Calendar integration', 'Cloud sync (NextCloud, Google Drive, Dropbox)', 'Virtual meetings', 'Custom KPI tracking', 'Up to 3 workspaces', 'Chrome extension', 'Priority support'],
-    cta: 'Start Free Trial', popular: true,
+    cta: 'Join Early Access', popular: true,
   },
   {
     name: 'Team', price: '$29', period: '/seat/mo', desc: 'For teams that ship together',
     features: ['Everything in Pro', 'Team workspaces & permissions', 'Role-based access (Owner/Admin/Member/Viewer)', 'Shared projects & goals', 'Team chat channels', 'Agent audit trail', 'Admin controls', 'Unlimited workspaces', 'Dedicated support'],
-    cta: 'Contact Sales', popular: false,
+    cta: 'Join Early Access', popular: false,
   },
 ];
 
@@ -102,8 +102,42 @@ function RotatingText() {
 
 export default function LandingPage() {
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [website, setWebsite] = useState(''); // honeypot — real users leave this empty
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [errorMessage, setErrorMessage] = useState('');
 
+  async function handleEarlyAccessSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (website) return; // honeypot tripped — silently drop
+
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
+
+    if (!trimmedName || !emailValid) {
+      setStatus('error');
+      setErrorMessage('Please enter your name and a valid email address.');
+      return;
+    }
+
+    setStatus('loading');
+    setErrorMessage('');
+
+    try {
+      const res = await fetch('https://app.mindflo.io/api/early-access', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: trimmedName, email: trimmedEmail, website }),
+      });
+      if (!res.ok) throw new Error('Request failed');
+      setStatus('success');
+    } catch {
+      setStatus('error');
+      setErrorMessage('Something went wrong. Please try again.');
+    }
+  }
 
   return (
     <div className="min-h-screen grid-pattern">
@@ -121,9 +155,9 @@ export default function LandingPage() {
             ))}
           </div>
           <div className="hidden md:flex items-center gap-3">
-            <a href="#" className="text-sm text-gray-300 hover:text-white px-4 py-2 transition-colors">Log In</a>
-            <a href="#pricing" className="text-sm font-medium bg-blue-600 hover:bg-blue-500 px-5 py-2 rounded-lg transition-all hover:shadow-lg hover:shadow-blue-600/20">
-              Get Started Free
+            <a href="https://app.mindflo.io" className="text-sm text-gray-300 hover:text-white px-4 py-2 transition-colors">Log In</a>
+            <a href="#early-access" className="text-sm font-medium bg-blue-600 hover:bg-blue-500 px-5 py-2 rounded-lg transition-all hover:shadow-lg hover:shadow-blue-600/20">
+              Join Early Access
             </a>
           </div>
           <button onClick={() => setMobileMenu(!mobileMenu)} className="md:hidden p-2 text-gray-400">
@@ -135,7 +169,7 @@ export default function LandingPage() {
             {[['Features', '#features'], ['How It Works', '#how-it-works'], ['Security', '#security'], ['Pricing', '#pricing']].map(([l, h]) => (
               <a key={h} href={h} onClick={() => setMobileMenu(false)} className="block py-2 text-gray-300">{l}</a>
             ))}
-            <a href="#pricing" className="block w-full text-center bg-blue-600 py-2.5 rounded-lg font-medium mt-3">Get Started Free</a>
+            <a href="#early-access" onClick={() => setMobileMenu(false)} className="block w-full text-center bg-blue-600 py-2.5 rounded-lg font-medium mt-3">Join Early Access</a>
           </div>
         )}
       </nav>
@@ -151,6 +185,9 @@ export default function LandingPage() {
           <div>
             <div className="flex items-center justify-center mb-1">
               <Image src="/logo.png" alt="MindFlo" width={364} height={364} className="mix-blend-lighten -my-8" />
+            </div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-500/10 border border-blue-500/20 rounded-full text-sm text-blue-400 mb-6">
+              <Sparkles size={14} /> Coming soon — early access open
             </div>
           </div>
 
@@ -171,8 +208,8 @@ export default function LandingPage() {
 
           {/* CTA */}
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <a href="#pricing" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-blue-600 hover:bg-blue-500 rounded-xl font-semibold text-lg transition-all hover:scale-[1.02] hover:shadow-xl hover:shadow-blue-600/20">
-              Get Started Free <ArrowRight size={18} />
+            <a href="#early-access" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-blue-600 hover:bg-blue-500 rounded-xl font-semibold text-lg transition-all hover:scale-[1.02] hover:shadow-xl hover:shadow-blue-600/20">
+              Join Early Access <ArrowRight size={18} />
             </a>
             <a href="#how-it-works" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 rounded-xl font-medium text-lg transition-all">
               <Play size={18} /> See How It Works
@@ -180,7 +217,7 @@ export default function LandingPage() {
           </div>
 
           <p className="text-sm text-gray-600 mt-5">
-            Free forever for personal use · No credit card required
+            Be first in line — we&apos;re onboarding teams in waves.
           </p>
         </div>
 
@@ -448,6 +485,9 @@ export default function LandingPage() {
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-5xl font-bold mb-4 tracking-tight">Simple pricing.<br /><span className="text-gray-400">Start free, scale when ready.</span></h2>
+            <p className="text-gray-500 text-sm md:text-base max-w-xl mx-auto mt-4">
+              Pricing is being finalized. Early access members get founding-member perks — final plans announced at launch.
+            </p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-6">
@@ -474,36 +514,63 @@ export default function LandingPage() {
                     </li>
                   ))}
                 </ul>
-                <button className={`w-full py-2.5 rounded-xl font-medium text-sm transition-all ${
+                <a href="#early-access" className={`w-full py-2.5 rounded-xl font-medium text-sm transition-all flex items-center justify-center ${
                   plan.popular ? 'bg-blue-600 hover:bg-blue-500 text-white hover:shadow-lg hover:shadow-blue-600/20' : 'bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-gray-300'
                 }`}>
                   {plan.cta}
-                </button>
+                </a>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ═══════ FINAL CTA ═══════ */}
-      <section className="py-24 px-6 relative overflow-hidden">
+      {/* ═══════ EARLY ACCESS ═══════ */}
+      <section id="early-access" className="py-24 px-6 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-t from-blue-600/[0.04] to-transparent pointer-events-none" />
         <div className="max-w-3xl mx-auto text-center relative">
           <div>
             <h2 className="text-3xl md:text-5xl font-bold mb-4 tracking-tight">
-              Stop switching apps.<br />Start building momentum.
+              Be first to experience MindFlo
             </h2>
             <p className="text-gray-400 text-lg mb-8 max-w-xl mx-auto">
-              All your context in one place. An AI agent that actually knows your work. Free to start — no credit card, no catch.
+              Join the early access list — we&apos;re onboarding teams in waves.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto">
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@company.com"
-                className="flex-1 bg-white/[0.04] border border-white/10 rounded-xl px-4 py-3.5 text-sm outline-none focus:border-blue-500 placeholder-gray-600" />
-              <button className="px-6 py-3.5 bg-blue-600 hover:bg-blue-500 rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 flex-shrink-0 hover:shadow-lg hover:shadow-blue-600/20">
-                Get Early Access <ArrowRight size={16} />
-              </button>
-            </div>
+
+            {status === 'success' ? (
+              <div className="max-w-md mx-auto bg-white/[0.04] border border-white/10 rounded-xl px-6 py-8">
+                <p className="text-gray-200 font-medium">You&apos;re on the list.</p>
+                <p className="text-gray-400 text-sm mt-2">We&apos;ll email you the moment a spot opens.</p>
+              </div>
+            ) : (
+              <form onSubmit={handleEarlyAccessSubmit} className="flex flex-col gap-3 justify-center max-w-md mx-auto">
+                {/* Honeypot — visually hidden, real users never fill this in */}
+                <input
+                  type="text"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="absolute -left-[9999px] w-px h-px opacity-0"
+                />
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <input type="text" value={name} onChange={(e) => setName(e.target.value)}
+                    placeholder="Your name"
+                    className="flex-1 bg-white/[0.04] border border-white/10 rounded-xl px-4 py-3.5 text-sm outline-none focus:border-blue-500 placeholder-gray-600" />
+                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}
+                    placeholder="name@company.com"
+                    className="flex-1 bg-white/[0.04] border border-white/10 rounded-xl px-4 py-3.5 text-sm outline-none focus:border-blue-500 placeholder-gray-600" />
+                </div>
+                <button type="submit" disabled={status === 'loading'}
+                  className="px-6 py-3.5 bg-blue-600 hover:bg-blue-500 rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 flex-shrink-0 hover:shadow-lg hover:shadow-blue-600/20 disabled:opacity-60 disabled:cursor-not-allowed">
+                  {status === 'loading' ? 'Joining…' : <>Join Early Access <ArrowRight size={16} /></>}
+                </button>
+                {status === 'error' && (
+                  <p className="text-sm text-red-400 mt-1">{errorMessage}</p>
+                )}
+              </form>
+            )}
           </div>
         </div>
       </section>
