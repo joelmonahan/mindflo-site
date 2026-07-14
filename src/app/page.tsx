@@ -6,7 +6,7 @@ import Image from 'next/image';
 import {
   CheckSquare, BookOpen, Calendar, Target, Repeat, BarChart3,
   Brain, Zap, FolderOpen, MessageSquare, ArrowRight, ChevronRight,
-  Star, Shield, Users, Globe, Sparkles, Menu, X, Play, Clock,
+  Star, Shield, Users, Globe, Menu, X, Play, Clock,
   Inbox, PenTool, Lock, ArrowUpRight, Check, Flame, FileText,
 } from 'lucide-react';
 
@@ -181,13 +181,9 @@ export default function LandingPage() {
         <div className="absolute top-40 right-0 w-[400px] h-[400px] bg-purple-600/[0.05] rounded-full blur-[120px] pointer-events-none" />
 
         <div className="max-w-5xl mx-auto text-center relative">
-          {/* Badge */}
           <div>
             <div className="flex items-center justify-center mb-1">
-              <Image src="/logo.png" alt="MindFlo" width={364} height={364} className="-my-8" />
-            </div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-500/10 border border-blue-500/20 rounded-full text-sm text-blue-400 mb-6">
-              <Sparkles size={14} /> Coming soon — early access open
+              <Image src="/logo.png" alt="MindFlo" width={218} height={218} className="-my-8" />
             </div>
           </div>
 
